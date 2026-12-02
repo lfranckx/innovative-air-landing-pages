@@ -1,0 +1,4 @@
+# Internal working files: keep out of the public repo and off the live site
+reference/
+snippets/
+.DS_Store
