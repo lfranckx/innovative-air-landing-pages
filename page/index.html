@@ -885,6 +885,17 @@ var AREA = [
     var btn = form.querySelector('button[type="submit"]');
     btn.disabled = true; btn.textContent = "Sending...";
     submitLead(data).then(function(){
+      // GTM: fire the lead conversion with user-provided data for enhanced conversions
+      var digits = (data.phone || "").replace(/\D/g, "");
+      if (digits.length === 10) digits = "1" + digits;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: "lead_form_submit",
+        lead_email: (data.email || "").trim().toLowerCase(),
+        lead_phone: digits ? "+" + digits : "",
+        lead_zip: data.zip || "",
+        heater_type: data.heater_type || ""
+      });
       form.style.display = "none";
       document.getElementById("formThanks").classList.add("show");
     }).catch(function(){
