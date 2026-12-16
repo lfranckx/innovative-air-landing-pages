@@ -146,7 +146,7 @@ p{margin:0 0 1em}
 .type-card dl{margin:0 0 14px;font-size:.92rem;display:grid;gap:8px}
 .type-card dt{font-weight:800;color:var(--navy);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
 .type-card dd{margin:0}
-.type-card .t-cta{margin-top:auto;font-weight:800;color:var(--orange);text-decoration:none;font-size:.95rem}
+.type-card .t-cta{margin-top:auto;font-weight:800;color:var(--orange);text-decoration:none;font-size:.95rem;white-space:nowrap}
 .type-card .t-cta:hover{text-decoration:underline}
 .compare-wrap{margin-top:40px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
 .compare{width:100%;border-collapse:collapse;min-width:820px;font-size:.95rem}
@@ -316,7 +316,7 @@ footer a{color:#cfe0f2}
 .gbp-map iframe{width:100%;height:100%;border:0;display:block}
 .more-services{margin-top:44px;text-align:center}
 .more-services h3{font-size:1.2rem;margin-bottom:16px}
-.more-services ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.more-services ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
 .more-services li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 12px}
 .more-services li strong{display:block;color:var(--navy);font-size:1rem}
 .more-services li span{display:block;color:var(--muted);font-size:.88rem;line-height:1.35;margin-top:4px}
@@ -431,6 +431,7 @@ footer a{color:#cfe0f2}
   .towns{columns:2;column-gap:16px;font-size:.95rem}
   .more-services ul{grid-template-columns:1fr 1fr;gap:10px}
   .more-services li{padding:12px 10px}
+  .more-services li:last-child{grid-column:1/-1}
   .faq summary{font-size:1rem;padding:16px 28px 16px 0}
   .final .big-phone{font-size:2rem}
 }
@@ -559,35 +560,35 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <h3>Electric tank</h3>
         <p class="best">Best for: homes without gas, or where venting isn't an option.</p>
         <dl><dt>Why people choose it</dt><dd>Simple, reliable and no venting needed.</dd><dt>Good to know</dt><dd>Slower to reheat than gas. Running costs are higher than a heat pump model.</dd></dl>
-        <a class="t-cta js-quote" href="#estimate" data-heater="electric_tank">Get a quote for an electric tank &rarr;</a>
+        <a class="t-cta js-quote" href="#estimate" data-heater="electric_tank" aria-label="Get a quote for an electric tank">Get a quote &rarr;</a>
       </article>
       <article class="type-card">
         <div class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="5"/><path d="M12 17c-1.4 0-2.2-1-2.2-2.1 0-1.4 1.3-2.2 2.2-3.6.9 1.4 2.2 2.2 2.2 3.6 0 1.1-.8 2.1-2.2 2.1z"/></svg></div>
         <h3>Gas tank</h3>
         <p class="best">Best for: homes with gas that want a fast, straightforward swap.</p>
         <dl><dt>Why people choose it</dt><dd>Heats water quickly and keeps up with busy mornings.</dd><dt>Good to know</dt><dd>Needs proper venting. Typically lasts 8 to 12 years.</dd></dl>
-        <a class="t-cta js-quote" href="#estimate" data-heater="gas_tank">Get a quote for a gas tank &rarr;</a>
+        <a class="t-cta js-quote" href="#estimate" data-heater="gas_tank" aria-label="Get a quote for a gas tank">Get a quote &rarr;</a>
       </article>
       <article class="type-card">
         <div class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="4" width="14" height="13" rx="2"/><path d="M9 21v-4M15 21v-4M9 9h6"/></svg></div>
         <h3>Tankless (wall hung)</h3>
         <p class="best">Best for: endless hot water and freeing up floor space.</p>
         <dl><dt>Why people choose it</dt><dd>Heats water on demand, so it never runs out. Mounts on the wall.</dd><dt>Good to know</dt><dd>Longest lifespan, often 20 years. Gas line and venting must be sized right.</dd></dl>
-        <a class="t-cta js-quote" href="#estimate" data-heater="tankless">Get a quote for tankless &rarr;</a>
+        <a class="t-cta js-quote" href="#estimate" data-heater="tankless" aria-label="Get a quote for tankless">Get a quote &rarr;</a>
       </article>
       <article class="type-card">
         <div class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="6" width="12" height="15" rx="4"/><path d="M8 3h8v3H8zM10 11h4M10 14h4"/></svg></div>
         <h3>Hybrid heat pump</h3>
         <p class="best">Best for: the lowest electric bills.</p>
         <dl><dt>Why people choose it</dt><dd>It pulls heat from the surrounding air, using far less electricity than a standard electric tank.</dd><dt>Good to know</dt><dd>Needs open space around it, often a basement, and its own electrical circuit. Our licensed electricians handle that.</dd></dl>
-        <a class="t-cta js-quote" href="#estimate" data-heater="heat_pump">Get a quote for a heat pump model &rarr;</a>
+        <a class="t-cta js-quote" href="#estimate" data-heater="heat_pump" aria-label="Get a quote for a heat pump model">Get a quote &rarr;</a>
       </article>
       <article class="type-card">
         <div class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="7" height="12" rx="2"/><rect x="14" y="5" width="7" height="14" rx="3"/><path d="M10 10h4M10 15h4"/></svg></div>
         <h3>Indirect</h3>
         <p class="best">Best for: homes with a boiler.</p>
         <dl><dt>Why people choose it</dt><dd>Uses your boiler to heat a storage tank. Lots of hot water, very little standby loss.</dd><dt>Good to know</dt><dd>Requires a compatible boiler. We service and install both.</dd></dl>
-        <a class="t-cta js-quote" href="#estimate" data-heater="indirect">Get a quote for an indirect heater &rarr;</a>
+        <a class="t-cta js-quote" href="#estimate" data-heater="indirect" aria-label="Get a quote for an indirect heater">Get a quote &rarr;</a>
       </article>
     </div>
 
@@ -615,7 +616,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span><strong>We handle every form.</strong> No mail-in rebate. No waiting for a check.</span></li>
       </ul>
       <div class="cta-row"><a class="btn btn-orange js-quote" href="#estimate">Check if I qualify</a><a class="btn btn-outline js-phone-btn" href="tel:+19147937700">Call <span class="js-phone-text">(914) 793-7700</span></a></div>
-      <p class="rebate-fine">Con Edison electric customers only. Homes served by another electric utility, such as NYSEG, don't qualify. One rebate per account per year. Purchase by <span class="js-rebate-deadline">December 31, 2026</span>.</p>
+      <p class="rebate-fine">Con Edison electric customers only. Homes served by another electric utility, such as NYSEG, don't qualify. Rebate amount and program terms are set by Con Edison and can change.</p>
     </div>
   </div>
 </section>
@@ -729,6 +730,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <li><strong>Heating</strong><span>Furnaces, heat pumps and boilers</span></li>
       <li><strong>Cooling</strong><span>AC repair, maintenance and replacement</span></li>
       <li><strong>Plumbing</strong><span>Repairs, maintenance and installation</span></li>
+      <li><strong>Electrical</strong><span>Repairs, upgrades and installation</span></li>
       <li><strong>Indoor air quality</strong><span>Duct cleaning, filtration and humidity control</span></li>
     </ul>
   </div>
@@ -740,7 +742,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="center"><span class="eyebrow">Questions</span><h2>Water heater installation and replacement FAQ</h2></div>
     <p class="repair-line"><strong>Not sure it needs replacing? We repair too.</strong> Free estimates are for replacements. <a class="js-phone" href="tel:+19147937700">(914) 793-7700</a></p>
     <div class="faq">
-      <details open><summary>How fast can you replace my hot water heater?</summary><p>Most replacements happen the same day you call. Same-day service depends on when you call and crew availability. Upgrades that need new venting, a larger gas line or a new electrical circuit can take longer. If we can't make it today, we'll give you the earliest time available.</p></details>
+      <details open><summary>How fast can you replace my hot water heater?</summary><p>Most replacements happen the same day you call. Same-day service depends on when you call, crew availability and whether a permit is required. Upgrades that need new venting, a larger gas line or a new electrical circuit can take longer. If we can't make it today, we'll give you the earliest time available.</p></details>
       <details><summary>I have no hot water. Can you come today?</summary><p>Call us at <a class="js-phone" href="tel:+19147937700">(914) 793-7700</a>. We answer 24/7 for emergencies, and most water heaters are replaced the same day. If your tank is leaking, see the steps below while you wait.</p></details>
       <details><summary>Can you give me a price over the phone?</summary><p>Yes. Many replacements can be quoted over the phone once we know your current heater's type, size and location. If you'd rather we take a look first, we offer a free on-site estimate for replacements.</p></details>
       <details><summary>How much does a new water heater cost?</summary><p>It depends on the type and size, your fuel, and what your home needs to meet code, such as venting or an expansion tank. We give you a clear, upfront price before any work starts, and financing is available, subject to credit approval.</p></details>
@@ -799,8 +801,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 var CONFIG = {
   phoneDigits:  "9147937700",        // Number to use for now. Swap here if a tracking number is added.
   phoneDisplay: "(914) 793-7700",
-  rebateAmount: "$1,300",           // Con Edison heat pump water heater instant rebate (as of Dec 1, 2026). January: edit this line.
-  rebateDeadline: "December 31, 2026" // Purchase-by date shown in the rebate fine print
+  rebateAmount: "$1,300" // Con Edison heat pump water heater instant rebate Edit this line if the amount changes.
 };
 /* Areas served, from "Nov 2026 Hot Water Heater Zip Code Market.xlsx". Display only; also the reference for ad location targeting. */
 var AREA = [
@@ -827,7 +828,6 @@ var AREA = [
   });
   // Rebate amount and deadline come from CONFIG (January: edit one line)
   document.querySelectorAll(".js-rebate-amt").forEach(function(s){ s.textContent = CONFIG.rebateAmount; });
-  document.querySelectorAll(".js-rebate-deadline").forEach(function(s){ s.textContent = CONFIG.rebateDeadline; });
   // Type cards pass the heater type into the hidden heater_type form field
   document.querySelectorAll("[data-heater]").forEach(function(a){
     a.addEventListener("click", function(){ document.getElementById("f-heater-type").value = a.getAttribute("data-heater"); });
