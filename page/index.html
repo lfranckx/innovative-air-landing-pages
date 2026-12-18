@@ -486,7 +486,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="form-card" id="estimate">
       <!-- Lead form: same fields as innovativeairsolutions.com/quote-form/ (SMS opt-in and disclaimers left out).
            Front end only. Integration comes later: see submitLead() in the script at the bottom. -->
-      <form id="leadForm" novalidate>
+      <form id="leadForm" action="#estimate" method="post" novalidate>
         <h2>Get your free quote</h2>
         <p class="small">Prefer not to call? Send this and we'll call you back.</p>
         <div class="field"><label for="f-name">Name <span class="req">*</span></label><input id="f-name" name="name" autocomplete="name" required><span class="err">Please enter your name.</span></div>
