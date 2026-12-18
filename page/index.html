@@ -485,7 +485,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <div class="form-card" id="estimate">
       <!-- Lead form: same fields as innovativeairsolutions.com/quote-form/ (SMS opt-in and disclaimers left out).
-           Front end only. Integration comes later: see submitLead() in the script at the bottom. -->
+           On submit the script at the bottom posts it to /api/lead, which sends it to ServiceTitan and EmailJS.
+           Keep this a real <form> with a real submit event: CallRail's script captures it from that. -->
       <form id="leadForm" action="#estimate" method="post" novalidate>
         <h2>Get your free quote</h2>
         <p class="small">Prefer not to call? Send this and we'll call you back.</p>
@@ -503,8 +504,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <!-- Set when a visitor clicks "Get a quote for..." on a water heater type card -->
         <input type="hidden" name="heater_type" id="f-heater-type">
         <input type="hidden" name="landing_page" value="water-heater-replacement">
-        <!-- Spam trap: real visitors never see or fill this -->
-        <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" name="website" tabindex="-1" autocomplete="off"></div>
+        <!-- More attribution, filled by the script at the bottom of this file -->
+        <input type="hidden" name="matchtype"><input type="hidden" name="device"><input type="hidden" name="searchterm">
+        <input type="hidden" name="utm_ad"><input type="hidden" name="utm_adset"><input type="hidden" name="utm_placement">
+        <input type="hidden" name="landing_url"><input type="hidden" name="referrer"><input type="hidden" name="page_url">
+        <!-- Spam trap: real visitors never see or fill these. Neutral names so browser autofill and password managers leave them alone. -->
+        <div class="hp" aria-hidden="true"><label for="f-hp-a">Leave this empty</label>
+          <input type="text" id="f-hp-a" name="ia_hp_a" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore>
+          <input type="text" id="f-hp-b" name="ia_hp_b" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore></div>
         <button class="btn btn-orange" type="submit">Get my free quote</button>
         <p class="form-note" id="formError" role="alert" style="color:var(--red);font-weight:700"></p>
         <p class="form-note">Or call <a class="js-phone" href="tel:+19144791971">(914) 479-1971</a> for a quote over the phone.</p>
@@ -791,7 +798,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 var CONFIG = {
   phoneDigits:  "9144791971",        // ServiceTitan tracking number. Must match the CallRail swap target.
   phoneDisplay: "(914) 479-1971",
-  rebateAmount: "$1,300" // Con Edison heat pump water heater instant rebate Edit this line if the amount changes.
+  rebateAmount: "$1,300", // Con Edison heat pump water heater instant rebate Edit this line if the amount changes.
+  /* The form posts once to this function, which checks the lead and sends it to ServiceTitan and EmailJS.
+     Every key and ID for those lives in Vercel environment variables (see page/api/lead.js), not here. */
+  leadEndpoint: "/api/lead",
+  recaptchaSiteKey: ""               // Optional reCAPTCHA v3 SITE key. Leave empty to run without reCAPTCHA.
 };
 /* Areas served, from "Nov 2026 Hot Water Heater Zip Code Market.xlsx". Display only; also the reference for ad location targeting. */
 var AREA = [
@@ -835,11 +846,46 @@ var AREA = [
 
   // ---- Lead form ----
   var form = document.getElementById("leadForm");
-  // Fill hidden tracking fields from the URL (gclid, utm_*, etc.)
+  /* Attribution: first touch, kept for 90 days in this browser. A visitor who clicks an ad today and
+     comes back next week to send the form still carries the ad data. Fills the hidden fields. */
+  var ATTR_KEYS = ["gclid","gbraid","wbraid","fbclid","msclkid","utm_source","utm_medium","utm_campaign","utm_term","utm_content",
+                   "matchtype","device","searchterm","utm_ad","utm_adset","utm_placement"];
+  var ATTR_STORE = "ia_attrib_v1", ATTR_TTL_DAYS = 90;
   var qs = new URLSearchParams(location.search);
-  ["gclid","gbraid","wbraid","fbclid","msclkid","utm_source","utm_medium","utm_campaign","utm_term","utm_content"].forEach(function(k){
-    if (qs.get(k) && form.elements[k]) form.elements[k].value = qs.get(k);
+  var attr = null;
+  try {
+    attr = JSON.parse(localStorage.getItem(ATTR_STORE) || "null");
+    if (!attr || !attr.ts || (Date.now() - attr.ts) / 86400000 > ATTR_TTL_DAYS) attr = null;
+  } catch (e) { attr = null; }
+  var urlHasAttr = ATTR_KEYS.some(function(k){ return qs.get(k); });
+  var storedHasAttr = !!attr && ATTR_KEYS.some(function(k){ return attr[k]; });
+  if (!attr || (urlHasAttr && !storedHasAttr)){     // a stored visit with no ad data never blocks a later ad click
+    attr = { ts: Date.now(), landing_url: location.href, referrer: document.referrer || "" };
+    ATTR_KEYS.forEach(function(k){ if (qs.get(k)) attr[k] = qs.get(k); });
+    try { localStorage.setItem(ATTR_STORE, JSON.stringify(attr)); } catch (e) {}
+  }
+  ATTR_KEYS.concat(["landing_url","referrer"]).forEach(function(k){
+    if (attr[k] && form.elements[k]) form.elements[k].value = attr[k];
   });
+  if (form.elements.page_url) form.elements.page_url.value = location.origin + location.pathname;
+  var formOpenedAt = Date.now();   // time trap: the server ignores forms sent within a few seconds of loading
+
+  // reCAPTCHA v3, only when a site key is set in CONFIG
+  if (CONFIG.recaptchaSiteKey){
+    var rs = document.createElement("script");
+    rs.src = "https://www.google.com/recaptcha/api.js?render=" + encodeURIComponent(CONFIG.recaptchaSiteKey);
+    rs.async = true; document.head.appendChild(rs);
+  }
+  function recaptchaToken(){
+    if (!CONFIG.recaptchaSiteKey || !window.grecaptcha || !window.grecaptcha.execute) return Promise.resolve("");
+    return new Promise(function(resolve){
+      var done = false, finish = function(t){ if (!done){ done = true; resolve(t || ""); } };
+      setTimeout(finish, 4000);                       // never hold a lead up waiting on Google
+      try { window.grecaptcha.ready(function(){
+        window.grecaptcha.execute(CONFIG.recaptchaSiteKey, { action: "lead_form" }).then(finish, function(){ finish(""); });
+      }); } catch (e) { finish(""); }
+    });
+  }
   function validField(el){
     var ok = el.checkValidity() && el.value.trim() !== "";
     if (el.type === "tel") ok = ok && el.value.replace(/\D/g,"").length >= 10;
@@ -851,25 +897,56 @@ var AREA = [
     el.addEventListener("input", function(){ if (el.closest(".field").classList.contains("invalid")) validField(el); });
   });
 
-  /* PLACEHOLDER: integration comes later.
-     Replace the body of submitLead() with the real hand-off, for example a POST to the
-     client's form handler / CRM webhook. It must return a Promise. */
+  var ERROR_MESSAGES = {
+    too_fast:          "That was sent very quickly. Please try once more.",
+    invalid_name:      "Please enter your name.",
+    invalid_phone:     "Please enter a valid phone number.",
+    invalid_email:     "Please enter a valid email address.",
+    invalid_zip:       "Please enter a 5-digit zip code.",
+    missing_fields:    "Please fill in the required fields.",
+    links_not_allowed: "Please remove any web links from your message.",
+    message_too_long:  "Your message is too long. Please shorten it or call " + CONFIG.phoneDisplay + ".",
+    rate_limited:      "Too many attempts. Please call " + CONFIG.phoneDisplay + ".",
+    fallback:          "Sorry, something went wrong. Please call " + CONFIG.phoneDisplay + "."
+  };
+
+  /* One POST to CONFIG.leadEndpoint. That function checks the lead and delivers it to ServiceTitan and
+     EmailJS in parallel; it only reports a failure when the lead reached neither.
+     Resolves true for a real lead, false when the server quietly discarded it as spam (no conversion fires).
+     CallRail's form capture records the submission on its own, from the form's submit event. */
   function submitLead(data){
-    console.log("[lead form] would submit:", data);
-    return Promise.resolve();
+    if (!CONFIG.leadEndpoint || location.protocol.indexOf("http") !== 0) return Promise.resolve(true);
+    return recaptchaToken().then(function(token){
+      if (token) data.recaptcha_token = token;
+      return fetch(CONFIG.leadEndpoint, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+      });
+    }).then(function(r){
+      // 501 = no destination set up in Vercel yet, 404 = function not deployed. CallRail still has the lead.
+      if (r.status === 501 || r.status === 404) return true;
+      return r.json().catch(function(){ return {}; }).then(function(body){
+        if (r.ok && body.ok) return body.lead !== false;
+        var err = new Error(body.error || ("lead endpoint " + r.status)); err.code = body.error; throw err;
+      });
+    });
   }
 
   form.addEventListener("submit", function(e){
     e.preventDefault();
-    if (form.elements.website.value) return;              // spam trap filled: drop silently
     var fields = Array.prototype.slice.call(form.querySelectorAll("input[required]"));
     var bad = fields.filter(function(el){ return !validField(el); });
     if (bad.length){ bad[0].focus(); return; }
     var data = {};
-    new FormData(form).forEach(function(v,k){ if (k !== "website") data[k] = v; });
+    new FormData(form).forEach(function(v,k){ data[k] = v; });
+    data.form_ts = formOpenedAt;
+    data.page_title = document.title;
     var btn = form.querySelector('button[type="submit"]');
     btn.disabled = true; btn.textContent = "Sending...";
-    submitLead(data).then(function(){
+    document.getElementById("formError").textContent = "";
+    submitLead(data).then(function(isLead){
+      form.style.display = "none";
+      document.getElementById("formThanks").classList.add("show");
+      if (!isLead) return;
       // GTM: fire the lead conversion with user-provided data for enhanced conversions
       var digits = (data.phone || "").replace(/\D/g, "");
       if (digits.length === 10) digits = "1" + digits;
@@ -881,12 +958,10 @@ var AREA = [
         lead_zip: data.zip || "",
         heater_type: data.heater_type || ""
       });
-      form.style.display = "none";
-      document.getElementById("formThanks").classList.add("show");
-    }).catch(function(){
+    }).catch(function(err){
+      if (window.console) console.error("[lead form]", err);
       btn.disabled = false; btn.textContent = "Get my free quote";
-      var fe = document.getElementById("formError");
-      fe.textContent = "Sorry, something went wrong. Please call " + CONFIG.phoneDisplay + ".";
+      document.getElementById("formError").textContent = ERROR_MESSAGES[err && err.code] || ERROR_MESSAGES.fallback;
     });
   });
 })();
